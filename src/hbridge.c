@@ -2,6 +2,8 @@
 #include "gpio.h"
 #include "pinmux.h"
 #include "pwm_irq.h"
+#include "critical.h"
+#include "failsafe.h"
 
 #define FORWARD_PIN 5u
 #define REVERSE_PIN 4u
@@ -34,7 +36,7 @@ void hbridge_stop(void)
     direction = 0;
 }
 
-void hbridge_set(int32_t speed)
+static void hbridge_apply(int32_t speed)
 {
     if (speed > 100)
         speed = 100;
@@ -68,4 +70,19 @@ void hbridge_set(int32_t speed)
     }
 
     pwm_irq_set(duty);
+}
+void hbridge_set(int32_t speed)
+{
+    uint32_t ps = critical_enter();
+
+    if (failsafe_is_tripped())
+    {
+        hbridge_stop();
+    }
+    else
+    {
+        hbridge_apply(speed);
+    }
+
+    critical_exit(ps);
 }

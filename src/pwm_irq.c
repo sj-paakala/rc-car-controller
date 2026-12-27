@@ -26,6 +26,17 @@ static volatile uint32_t on_ticks;
 static volatile uint32_t off_ticks;
 static volatile uint32_t phase;
 
+void pwm_irq_emergency_stop(void)
+{
+    ets_isr_mask(IRQ_MASK);
+
+    FRC1_CTRL = 0;
+    FRC1_INT = 0;
+
+    gpio_write(5u, 0);
+    gpio_write(4u, 0);
+}
+
 static void timer_isr(void *arg, void *frame)
 {
     (void)arg;
