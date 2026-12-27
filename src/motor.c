@@ -1,5 +1,5 @@
 #include "motor.h"
-#include "pwm_irq.h"
+#include "hbridge.h"
 #include "timer.h"
 
 #define UPDATE_TICKS 800000u
@@ -21,7 +21,7 @@ void motor_init(void)
     last_update = timer_cycles();
     stopped_at = last_update;
 
-    pwm_irq_stop();
+    hbridge_stop();
 }
 
 void motor_set_speed(int32_t speed)
@@ -68,17 +68,15 @@ void motor_update(void)
     if (current_speed == 0)
     {
         stopped_at = now;
-        pwm_irq_stop();
+        hbridge_stop();
         return;
     }
 
     last_direction = current_speed > 0 ? 1 : -1;
 
-    uint32_t duty = current_speed < 0
-        ? (uint32_t)(-current_speed)
-        : (uint32_t)current_speed;
+    hbridge_set(current_speed);
 
-    pwm_irq_set(duty);
+
 }
 
 void motor_stop(void)
@@ -89,7 +87,7 @@ void motor_stop(void)
     current_speed = 0;
     target_speed = 0;
 
-    pwm_irq_stop();
+    hbridge_stop();
 }
 
 int32_t motor_get_speed(void)
