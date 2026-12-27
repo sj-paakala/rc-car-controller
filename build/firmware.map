@@ -13,10 +13,12 @@ LOAD build/arithmetic.o
 LOAD build/convert.o
 LOAD build/failsafe.o
 LOAD build/gpio.o
+LOAD build/hbridge.o
 LOAD build/hw_timer.o
 LOAD build/irq_test.o
 LOAD build/main.o
 LOAD build/motor.o
+LOAD build/pinmux.o
 LOAD build/pwm_async.o
 LOAD build/pwm_irq.o
 LOAD build/pwm.o
@@ -26,7 +28,7 @@ LOAD build/uart.o
 LOAD build/watchdog.o
 LOAD /Users/santeripaakala/.platformio/packages/toolchain-xtensa/bin/../lib/gcc/xtensa-lx106-elf/10.3.0/libgcc.a
 
-.text           0x0000000040100000     0x12f8
+.text           0x0000000040100000     0x1434
                 0x0000000040100000                . = ALIGN (0x4)
  *(.entry.literal)
  .entry.literal
@@ -40,10 +42,12 @@ LOAD /Users/santeripaakala/.platformio/packages/toolchain-xtensa/bin/../lib/gcc/
  .literal       0x0000000040100028        0x0 build/convert.o
  .literal       0x0000000040100028        0x0 build/failsafe.o
  .literal       0x0000000040100028        0x0 build/gpio.o
+ .literal       0x0000000040100028        0x0 build/hbridge.o
  .literal       0x0000000040100028        0x0 build/hw_timer.o
  .literal       0x0000000040100028        0x0 build/irq_test.o
  .literal       0x0000000040100028        0x0 build/main.o
  .literal       0x0000000040100028        0x0 build/motor.o
+ .literal       0x0000000040100028        0x0 build/pinmux.o
  .literal       0x0000000040100028        0x0 build/pwm_async.o
  .literal       0x0000000040100028        0x0 build/pwm_irq.o
  .literal       0x0000000040100028        0x0 build/pwm.o
@@ -68,136 +72,149 @@ LOAD /Users/santeripaakala/.platformio/packages/toolchain-xtensa/bin/../lib/gcc/
                 0x0000000040100250                gpio_set_output
                 0x0000000040100280                gpio_write
  *fill*         0x00000000401002c1        0x3 
- .text          0x00000000401002c4       0x84 build/hw_timer.o
+ .text          0x00000000401002c4       0xff build/hbridge.o
+                                        0x157 (size before relaxing)
+                0x00000000401002c8                hbridge_init
+                0x0000000040100310                hbridge_stop
+                0x0000000040100340                hbridge_set
+ *fill*         0x00000000401003c3        0x1 
+ .text          0x00000000401003c4       0x84 build/hw_timer.o
                                          0x88 (size before relaxing)
-                0x00000000401002d0                hw_timer_init
-                0x000000004010030c                hw_timer_read
-                0x000000004010032c                hw_timer_stop
- .text          0x0000000040100348      0x212 build/irq_test.o
+                0x00000000401003d0                hw_timer_init
+                0x000000004010040c                hw_timer_read
+                0x000000004010042c                hw_timer_stop
+ .text          0x0000000040100448      0x212 build/irq_test.o
                                         0x27f (size before relaxing)
-                0x0000000040100488                irq_test
- *fill*         0x000000004010055a        0x2 
- .text          0x000000004010055c       0x61 build/main.o
-                                         0x9d (size before relaxing)
-                0x000000004010056c                main
- *fill*         0x00000000401005bd        0x3 
- .text          0x00000000401005c0      0x201 build/motor.o
-                                        0x255 (size before relaxing)
-                0x00000000401005d4                motor_init
-                0x000000004010061c                motor_set_speed
-                0x000000004010065c                motor_update
-                0x0000000040100754                motor_stop
-                0x0000000040100794                motor_get_speed
-                0x00000000401007ac                motor_get_target
- *fill*         0x00000000401007c1        0x3 
- .text          0x00000000401007c4      0x169 build/pwm_async.o
+                0x0000000040100588                irq_test
+ *fill*         0x000000004010065a        0x2 
+ .text          0x000000004010065c       0x45 build/main.o
+                                         0x7d (size before relaxing)
+                0x0000000040100668                main
+ *fill*         0x00000000401006a1        0x3 
+ .text          0x00000000401006a4      0x1fd build/motor.o
+                                        0x24d (size before relaxing)
+                0x00000000401006b8                motor_init
+                0x0000000040100700                motor_set_speed
+                0x0000000040100740                motor_update
+                0x0000000040100834                motor_stop
+                0x0000000040100874                motor_get_speed
+                0x000000004010088c                motor_get_target
+ *fill*         0x00000000401008a1        0x3 
+ .text          0x00000000401008a4       0x5c build/pinmux.o
+                0x00000000401008ac                pinmux_select_gpio
+ .text          0x0000000040100900      0x169 build/pwm_async.o
                                         0x1bd (size before relaxing)
-                0x00000000401007d8                pwm_async_init
-                0x000000004010084c                pwm_async_set
-                0x0000000040100888                pwm_async_update
-                0x00000000401008fc                pwm_async_stop
- *fill*         0x000000004010092d        0x3 
- .text          0x0000000040100930      0x23f build/pwm_irq.o
+                0x0000000040100914                pwm_async_init
+                0x0000000040100988                pwm_async_set
+                0x00000000401009c4                pwm_async_update
+                0x0000000040100a38                pwm_async_stop
+ *fill*         0x0000000040100a69        0x3 
+ .text          0x0000000040100a6c      0x23f build/pwm_irq.o
                                         0x2bb (size before relaxing)
-                0x00000000401009dc                pwm_irq_init
-                0x0000000040100a7c                pwm_irq_set
-                0x0000000040100b54                pwm_irq_stop
- *fill*         0x0000000040100b6f        0x1 
- .text          0x0000000040100b70       0xd7 build/pwm.o
+                0x0000000040100b18                pwm_irq_init
+                0x0000000040100bb8                pwm_irq_set
+                0x0000000040100c90                pwm_irq_stop
+ *fill*         0x0000000040100cab        0x1 
+ .text          0x0000000040100cac       0xd7 build/pwm.o
                                         0x123 (size before relaxing)
-                0x0000000040100b74                pwm_run
- *fill*         0x0000000040100c47        0x1 
- .text          0x0000000040100c48      0x45b build/shell.o
+                0x0000000040100cb0                pwm_run
+ *fill*         0x0000000040100d83        0x1 
+ .text          0x0000000040100d84      0x45b build/shell.o
                                         0x5fb (size before relaxing)
-                0x0000000040100fd4                shell_run
- *fill*         0x00000000401010a3        0x1 
- .text          0x00000000401010a4       0x8e build/timer.o
+                0x0000000040101110                shell_run
+ *fill*         0x00000000401011df        0x1 
+ .text          0x00000000401011e0       0x8e build/timer.o
                                          0x92 (size before relaxing)
-                0x00000000401010a4                timer_cycles
-                0x00000000401010bc                timer_delay_us
-                0x0000000040101104                timer_delay_ms
- *fill*         0x0000000040101132        0x2 
- .text          0x0000000040101134       0xee build/uart.o
+                0x00000000401011e0                timer_cycles
+                0x00000000401011f8                timer_delay_us
+                0x0000000040101240                timer_delay_ms
+ *fill*         0x000000004010126e        0x2 
+ .text          0x0000000040101270       0xee build/uart.o
                                          0xfe (size before relaxing)
-                0x0000000040101138                uart_init
-                0x0000000040101160                uart_putc
-                0x00000000401011a4                uart_puts
-                0x00000000401011d8                uart_available
-                0x00000000401011f4                uart_getc
- *fill*         0x0000000040101222        0x2 
- .text          0x0000000040101224       0x21 build/watchdog.o
-                0x0000000040101228                watchdog_feed
- .text          0x0000000040101245        0x0 build/startup.o
- *fill*         0x0000000040101245        0x3 
- .text          0x0000000040101248       0xae build/arithmetic.o
-                0x0000000040101248                udiv32
-                0x00000000401012b8                umul32
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
- *fill*         0x00000000401012f6        0x0 
-                0x00000000401012f8                . = ALIGN (0x4)
- *fill*         0x00000000401012f6        0x2 
+                0x0000000040101274                uart_init
+                0x000000004010129c                uart_putc
+                0x00000000401012e0                uart_puts
+                0x0000000040101314                uart_available
+                0x0000000040101330                uart_getc
+ *fill*         0x000000004010135e        0x2 
+ .text          0x0000000040101360       0x21 build/watchdog.o
+                0x0000000040101364                watchdog_feed
+ .text          0x0000000040101381        0x0 build/startup.o
+ *fill*         0x0000000040101381        0x3 
+ .text          0x0000000040101384       0xae build/arithmetic.o
+                0x0000000040101384                udiv32
+                0x00000000401013f4                umul32
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+ *fill*         0x0000000040101432        0x0 
+                0x0000000040101434                . = ALIGN (0x4)
+ *fill*         0x0000000040101432        0x2 
 
-.rodata         0x000000003ffe8000      0x2f4
+.rodata         0x000000003ffe8000      0x2fc
  *(.rodata*)
  .rodata        0x000000003ffe8000       0x61 build/irq_test.o
  *fill*         0x000000003ffe8061        0x3 
- .rodata        0x000000003ffe8064       0x5e build/main.o
- *fill*         0x000000003ffe80c2        0x2 
- .rodata        0x000000003ffe80c4      0x230 build/shell.o
+ .rodata        0x000000003ffe8064       0x66 build/main.o
+ *fill*         0x000000003ffe80ca        0x2 
+ .rodata        0x000000003ffe80cc      0x230 build/shell.o
 
-.data           0x000000003ffe82f4        0x4
+.data           0x000000003ffe82fc        0x4
  *(.data*)
- .data          0x000000003ffe82f4        0x0 build/startup.o
- .data          0x000000003ffe82f4        0x0 build/arithmetic.o
- .data          0x000000003ffe82f4        0x0 build/convert.o
- .data          0x000000003ffe82f4        0x0 build/failsafe.o
- .data          0x000000003ffe82f4        0x0 build/gpio.o
- .data          0x000000003ffe82f4        0x0 build/hw_timer.o
- .data          0x000000003ffe82f4        0x4 build/irq_test.o
- .data          0x000000003ffe82f8        0x0 build/main.o
- .data          0x000000003ffe82f8        0x0 build/motor.o
- .data          0x000000003ffe82f8        0x0 build/pwm_async.o
- .data          0x000000003ffe82f8        0x0 build/pwm_irq.o
- .data          0x000000003ffe82f8        0x0 build/pwm.o
- .data          0x000000003ffe82f8        0x0 build/shell.o
- .data          0x000000003ffe82f8        0x0 build/timer.o
- .data          0x000000003ffe82f8        0x0 build/uart.o
- .data          0x000000003ffe82f8        0x0 build/watchdog.o
+ .data          0x000000003ffe82fc        0x0 build/startup.o
+ .data          0x000000003ffe82fc        0x0 build/arithmetic.o
+ .data          0x000000003ffe82fc        0x0 build/convert.o
+ .data          0x000000003ffe82fc        0x0 build/failsafe.o
+ .data          0x000000003ffe82fc        0x0 build/gpio.o
+ .data          0x000000003ffe82fc        0x0 build/hbridge.o
+ .data          0x000000003ffe82fc        0x0 build/hw_timer.o
+ .data          0x000000003ffe82fc        0x4 build/irq_test.o
+ .data          0x000000003ffe8300        0x0 build/main.o
+ .data          0x000000003ffe8300        0x0 build/motor.o
+ .data          0x000000003ffe8300        0x0 build/pinmux.o
+ .data          0x000000003ffe8300        0x0 build/pwm_async.o
+ .data          0x000000003ffe8300        0x0 build/pwm_irq.o
+ .data          0x000000003ffe8300        0x0 build/pwm.o
+ .data          0x000000003ffe8300        0x0 build/shell.o
+ .data          0x000000003ffe8300        0x0 build/timer.o
+ .data          0x000000003ffe8300        0x0 build/uart.o
+ .data          0x000000003ffe8300        0x0 build/watchdog.o
 
-.bss            0x000000003ffe82f8       0x4c
-                0x000000003ffe82f8                . = ALIGN (0x4)
-                0x000000003ffe82f8                _bss_start = .
+.bss            0x000000003ffe8300       0x50
+                0x000000003ffe8300                . = ALIGN (0x4)
+                0x000000003ffe8300                _bss_start = .
  *(.bss*)
- .bss           0x000000003ffe82f8        0x0 build/startup.o
- .bss           0x000000003ffe82f8        0x0 build/arithmetic.o
- .bss           0x000000003ffe82f8        0x0 build/convert.o
- .bss           0x000000003ffe82f8        0x8 build/failsafe.o
- .bss           0x000000003ffe8300        0x0 build/gpio.o
- .bss           0x000000003ffe8300        0x0 build/hw_timer.o
- .bss           0x000000003ffe8300        0x4 build/irq_test.o
- .bss           0x000000003ffe8304        0x0 build/main.o
- .bss           0x000000003ffe8304       0x14 build/motor.o
- .bss           0x000000003ffe8318       0x14 build/pwm_async.o
- .bss           0x000000003ffe832c       0x18 build/pwm_irq.o
- .bss           0x000000003ffe8344        0x0 build/pwm.o
- .bss           0x000000003ffe8344        0x0 build/shell.o
- .bss           0x000000003ffe8344        0x0 build/timer.o
- .bss           0x000000003ffe8344        0x0 build/uart.o
- .bss           0x000000003ffe8344        0x0 build/watchdog.o
+ .bss           0x000000003ffe8300        0x0 build/startup.o
+ .bss           0x000000003ffe8300        0x0 build/arithmetic.o
+ .bss           0x000000003ffe8300        0x0 build/convert.o
+ .bss           0x000000003ffe8300        0x8 build/failsafe.o
+ .bss           0x000000003ffe8308        0x0 build/gpio.o
+ .bss           0x000000003ffe8308        0x4 build/hbridge.o
+ .bss           0x000000003ffe830c        0x0 build/hw_timer.o
+ .bss           0x000000003ffe830c        0x4 build/irq_test.o
+ .bss           0x000000003ffe8310        0x0 build/main.o
+ .bss           0x000000003ffe8310       0x14 build/motor.o
+ .bss           0x000000003ffe8324        0x0 build/pinmux.o
+ .bss           0x000000003ffe8324       0x14 build/pwm_async.o
+ .bss           0x000000003ffe8338       0x18 build/pwm_irq.o
+ .bss           0x000000003ffe8350        0x0 build/pwm.o
+ .bss           0x000000003ffe8350        0x0 build/shell.o
+ .bss           0x000000003ffe8350        0x0 build/timer.o
+ .bss           0x000000003ffe8350        0x0 build/uart.o
+ .bss           0x000000003ffe8350        0x0 build/watchdog.o
  *(COMMON)
-                0x000000003ffe8344                . = ALIGN (0x4)
-                0x000000003ffe8344                _bss_end = .
+                0x000000003ffe8350                . = ALIGN (0x4)
+                0x000000003ffe8350                _bss_end = .
                 0x000000003fffc000                _stack_top = (ORIGIN (dram) + LENGTH (dram))
                 0x0000000040000f88                PROVIDE (ets_isr_attach = 0x40000f88)
                 0x0000000040000f98                PROVIDE (ets_isr_mask = 0x40000f98)
@@ -210,10 +227,12 @@ OUTPUT(build/firmware.elf elf32-xtensa-le)
  .xtensa.info   0x0000000000000038        0x0 build/convert.o
  .xtensa.info   0x0000000000000038        0x0 build/failsafe.o
  .xtensa.info   0x0000000000000038        0x0 build/gpio.o
+ .xtensa.info   0x0000000000000038        0x0 build/hbridge.o
  .xtensa.info   0x0000000000000038        0x0 build/hw_timer.o
  .xtensa.info   0x0000000000000038        0x0 build/irq_test.o
  .xtensa.info   0x0000000000000038        0x0 build/main.o
  .xtensa.info   0x0000000000000038        0x0 build/motor.o
+ .xtensa.info   0x0000000000000038        0x0 build/pinmux.o
  .xtensa.info   0x0000000000000038        0x0 build/pwm_async.o
  .xtensa.info   0x0000000000000038        0x0 build/pwm_irq.o
  .xtensa.info   0x0000000000000038        0x0 build/pwm.o
@@ -222,53 +241,59 @@ OUTPUT(build/firmware.elf elf32-xtensa-le)
  .xtensa.info   0x0000000000000038        0x0 build/uart.o
  .xtensa.info   0x0000000000000038        0x0 build/watchdog.o
 
-.xt.lit         0x0000000000000000       0xc8
+.xt.lit         0x0000000000000000       0xd8
  .xt.lit        0x0000000000000000        0x8 build/startup.o
  .xt.lit        0x0000000000000008        0x8 build/convert.o
                                          0x18 (size before relaxing)
  .xt.lit        0x0000000000000010       0x10 build/failsafe.o
  .xt.lit        0x0000000000000020       0x10 build/gpio.o
- .xt.lit        0x0000000000000030       0x10 build/hw_timer.o
+ .xt.lit        0x0000000000000030        0x8 build/hbridge.o
                                          0x18 (size before relaxing)
- .xt.lit        0x0000000000000040       0x18 build/irq_test.o
- .xt.lit        0x0000000000000058        0x8 build/main.o
- .xt.lit        0x0000000000000060       0x10 build/motor.o
+ .xt.lit        0x0000000000000038       0x10 build/hw_timer.o
+                                         0x18 (size before relaxing)
+ .xt.lit        0x0000000000000048       0x18 build/irq_test.o
+ .xt.lit        0x0000000000000060        0x8 build/main.o
+ .xt.lit        0x0000000000000068       0x10 build/motor.o
                                          0x30 (size before relaxing)
- .xt.lit        0x0000000000000070       0x10 build/pwm_async.o
+ .xt.lit        0x0000000000000078        0x8 build/pinmux.o
+ .xt.lit        0x0000000000000080       0x10 build/pwm_async.o
                                          0x20 (size before relaxing)
- .xt.lit        0x0000000000000080       0x18 build/pwm_irq.o
- .xt.lit        0x0000000000000098        0x8 build/pwm.o
- .xt.lit        0x00000000000000a0       0x10 build/shell.o
- .xt.lit        0x00000000000000b0        0x0 build/timer.o
+ .xt.lit        0x0000000000000090       0x18 build/pwm_irq.o
+ .xt.lit        0x00000000000000a8        0x8 build/pwm.o
+ .xt.lit        0x00000000000000b0       0x10 build/shell.o
+ .xt.lit        0x00000000000000c0        0x0 build/timer.o
                                           0x8 (size before relaxing)
- .xt.lit        0x00000000000000b0       0x10 build/uart.o
+ .xt.lit        0x00000000000000c0       0x10 build/uart.o
                                          0x20 (size before relaxing)
- .xt.lit        0x00000000000000c0        0x8 build/watchdog.o
+ .xt.lit        0x00000000000000d0        0x8 build/watchdog.o
 
-.xt.prop        0x0000000000000000      0xf84
+.xt.prop        0x0000000000000000     0x10bc
  .xt.prop       0x0000000000000000       0x48 build/startup.o
  .xt.prop       0x0000000000000048       0xb4 build/arithmetic.o
  .xt.prop       0x00000000000000fc      0x180 build/convert.o
  .xt.prop       0x000000000000027c       0x78 build/failsafe.o
                                          0x90 (size before relaxing)
  .xt.prop       0x00000000000002f4       0x6c build/gpio.o
- .xt.prop       0x0000000000000360       0x78 build/hw_timer.o
- .xt.prop       0x00000000000003d8      0x138 build/irq_test.o
+ .xt.prop       0x0000000000000360       0xd8 build/hbridge.o
+                                         0xe4 (size before relaxing)
+ .xt.prop       0x0000000000000438       0x78 build/hw_timer.o
+ .xt.prop       0x00000000000004b0      0x138 build/irq_test.o
                                         0x168 (size before relaxing)
- .xt.prop       0x0000000000000510       0x48 build/main.o
+ .xt.prop       0x00000000000005e8       0x48 build/main.o
                                          0x54 (size before relaxing)
- .xt.prop       0x0000000000000558      0x1b0 build/motor.o
+ .xt.prop       0x0000000000000630      0x1b0 build/motor.o
                                         0x1ec (size before relaxing)
- .xt.prop       0x0000000000000708       0xe4 build/pwm_async.o
+ .xt.prop       0x00000000000007e0       0x60 build/pinmux.o
+ .xt.prop       0x0000000000000840       0xe4 build/pwm_async.o
                                         0x120 (size before relaxing)
- .xt.prop       0x00000000000007ec       0xf0 build/pwm_irq.o
+ .xt.prop       0x0000000000000924       0xf0 build/pwm_irq.o
                                         0x138 (size before relaxing)
- .xt.prop       0x00000000000008dc       0x90 build/pwm.o
- .xt.prop       0x000000000000096c      0x45c build/shell.o
+ .xt.prop       0x0000000000000a14       0x90 build/pwm.o
+ .xt.prop       0x0000000000000aa4      0x45c build/shell.o
                                         0x4b0 (size before relaxing)
- .xt.prop       0x0000000000000dc8       0x90 build/timer.o
- .xt.prop       0x0000000000000e58       0xfc build/uart.o
- .xt.prop       0x0000000000000f54       0x30 build/watchdog.o
+ .xt.prop       0x0000000000000f00       0x90 build/timer.o
+ .xt.prop       0x0000000000000f90       0xfc build/uart.o
+ .xt.prop       0x000000000000108c       0x30 build/watchdog.o
 
 .comment        0x0000000000000000       0x12
  .comment       0x0000000000000000       0x12 build/arithmetic.o
@@ -276,10 +301,12 @@ OUTPUT(build/firmware.elf elf32-xtensa-le)
  .comment       0x0000000000000012       0x13 build/convert.o
  .comment       0x0000000000000012       0x13 build/failsafe.o
  .comment       0x0000000000000012       0x13 build/gpio.o
+ .comment       0x0000000000000012       0x13 build/hbridge.o
  .comment       0x0000000000000012       0x13 build/hw_timer.o
  .comment       0x0000000000000012       0x13 build/irq_test.o
  .comment       0x0000000000000012       0x13 build/main.o
  .comment       0x0000000000000012       0x13 build/motor.o
+ .comment       0x0000000000000012       0x13 build/pinmux.o
  .comment       0x0000000000000012       0x13 build/pwm_async.o
  .comment       0x0000000000000012       0x13 build/pwm_irq.o
  .comment       0x0000000000000012       0x13 build/pwm.o
@@ -288,58 +315,64 @@ OUTPUT(build/firmware.elf elf32-xtensa-le)
  .comment       0x0000000000000012       0x13 build/uart.o
  .comment       0x0000000000000012       0x13 build/watchdog.o
 
-.debug_frame    0x0000000000000000      0x870
+.debug_frame    0x0000000000000000      0x930
  .debug_frame   0x0000000000000000       0x60 build/arithmetic.o
  .debug_frame   0x0000000000000060       0xb0 build/convert.o
  .debug_frame   0x0000000000000110       0x60 build/failsafe.o
  .debug_frame   0x0000000000000170       0x60 build/gpio.o
- .debug_frame   0x00000000000001d0       0x88 build/hw_timer.o
- .debug_frame   0x0000000000000258      0x100 build/irq_test.o
- .debug_frame   0x0000000000000358       0x38 build/main.o
- .debug_frame   0x0000000000000390      0x100 build/motor.o
- .debug_frame   0x0000000000000490       0xb0 build/pwm_async.o
- .debug_frame   0x0000000000000540       0xb0 build/pwm_irq.o
- .debug_frame   0x00000000000005f0       0x38 build/pwm.o
- .debug_frame   0x0000000000000628       0xb0 build/shell.o
- .debug_frame   0x00000000000006d8       0x88 build/timer.o
- .debug_frame   0x0000000000000760       0xd8 build/uart.o
- .debug_frame   0x0000000000000838       0x38 build/watchdog.o
+ .debug_frame   0x00000000000001d0       0x88 build/hbridge.o
+ .debug_frame   0x0000000000000258       0x88 build/hw_timer.o
+ .debug_frame   0x00000000000002e0      0x100 build/irq_test.o
+ .debug_frame   0x00000000000003e0       0x38 build/main.o
+ .debug_frame   0x0000000000000418      0x100 build/motor.o
+ .debug_frame   0x0000000000000518       0x38 build/pinmux.o
+ .debug_frame   0x0000000000000550       0xb0 build/pwm_async.o
+ .debug_frame   0x0000000000000600       0xb0 build/pwm_irq.o
+ .debug_frame   0x00000000000006b0       0x38 build/pwm.o
+ .debug_frame   0x00000000000006e8       0xb0 build/shell.o
+ .debug_frame   0x0000000000000798       0x88 build/timer.o
+ .debug_frame   0x0000000000000820       0xd8 build/uart.o
+ .debug_frame   0x00000000000008f8       0x38 build/watchdog.o
 
-.debug_info     0x0000000000000000     0x1172
+.debug_info     0x0000000000000000     0x12ec
  .debug_info    0x0000000000000000       0xfd build/arithmetic.o
  .debug_info    0x00000000000000fd      0x1ee build/convert.o
  .debug_info    0x00000000000002eb       0xc6 build/failsafe.o
  .debug_info    0x00000000000003b1       0xc1 build/gpio.o
- .debug_info    0x0000000000000472       0xa4 build/hw_timer.o
- .debug_info    0x0000000000000516      0x1f1 build/irq_test.o
- .debug_info    0x0000000000000707       0x7c build/main.o
- .debug_info    0x0000000000000783      0x190 build/motor.o
- .debug_info    0x0000000000000913      0x162 build/pwm_async.o
- .debug_info    0x0000000000000a75      0x17b build/pwm_irq.o
- .debug_info    0x0000000000000bf0      0x13c build/pwm.o
- .debug_info    0x0000000000000d2c      0x1c2 build/shell.o
- .debug_info    0x0000000000000eee       0xf8 build/timer.o
- .debug_info    0x0000000000000fe6      0x110 build/uart.o
- .debug_info    0x00000000000010f6       0x7c build/watchdog.o
+ .debug_info    0x0000000000000472      0x109 build/hbridge.o
+ .debug_info    0x000000000000057b       0xa4 build/hw_timer.o
+ .debug_info    0x000000000000061f      0x1f1 build/irq_test.o
+ .debug_info    0x0000000000000810       0x70 build/main.o
+ .debug_info    0x0000000000000880      0x181 build/motor.o
+ .debug_info    0x0000000000000a01       0x8c build/pinmux.o
+ .debug_info    0x0000000000000a8d      0x162 build/pwm_async.o
+ .debug_info    0x0000000000000bef      0x17b build/pwm_irq.o
+ .debug_info    0x0000000000000d6a      0x13c build/pwm.o
+ .debug_info    0x0000000000000ea6      0x1c2 build/shell.o
+ .debug_info    0x0000000000001068       0xf8 build/timer.o
+ .debug_info    0x0000000000001160      0x110 build/uart.o
+ .debug_info    0x0000000000001270       0x7c build/watchdog.o
 
-.debug_abbrev   0x0000000000000000      0xa60
+.debug_abbrev   0x0000000000000000      0xb60
  .debug_abbrev  0x0000000000000000       0xa6 build/arithmetic.o
  .debug_abbrev  0x00000000000000a6       0xe2 build/convert.o
  .debug_abbrev  0x0000000000000188       0x80 build/failsafe.o
  .debug_abbrev  0x0000000000000208       0x91 build/gpio.o
- .debug_abbrev  0x0000000000000299       0x6f build/hw_timer.o
- .debug_abbrev  0x0000000000000308      0x119 build/irq_test.o
- .debug_abbrev  0x0000000000000421       0x53 build/main.o
- .debug_abbrev  0x0000000000000474       0xe1 build/motor.o
- .debug_abbrev  0x0000000000000555       0xcd build/pwm_async.o
- .debug_abbrev  0x0000000000000622       0xc8 build/pwm_irq.o
- .debug_abbrev  0x00000000000006ea       0xa0 build/pwm.o
- .debug_abbrev  0x000000000000078a      0x128 build/shell.o
- .debug_abbrev  0x00000000000008b2       0x93 build/timer.o
- .debug_abbrev  0x0000000000000945       0xc8 build/uart.o
- .debug_abbrev  0x0000000000000a0d       0x53 build/watchdog.o
+ .debug_abbrev  0x0000000000000299       0xab build/hbridge.o
+ .debug_abbrev  0x0000000000000344       0x6f build/hw_timer.o
+ .debug_abbrev  0x00000000000003b3      0x119 build/irq_test.o
+ .debug_abbrev  0x00000000000004cc       0x44 build/main.o
+ .debug_abbrev  0x0000000000000510       0xe1 build/motor.o
+ .debug_abbrev  0x00000000000005f1       0x64 build/pinmux.o
+ .debug_abbrev  0x0000000000000655       0xcd build/pwm_async.o
+ .debug_abbrev  0x0000000000000722       0xc8 build/pwm_irq.o
+ .debug_abbrev  0x00000000000007ea       0xa0 build/pwm.o
+ .debug_abbrev  0x000000000000088a      0x128 build/shell.o
+ .debug_abbrev  0x00000000000009b2       0x93 build/timer.o
+ .debug_abbrev  0x0000000000000a45       0xc8 build/uart.o
+ .debug_abbrev  0x0000000000000b0d       0x53 build/watchdog.o
 
-.debug_aranges  0x0000000000000000      0x1e0
+.debug_aranges  0x0000000000000000      0x220
  .debug_aranges
                 0x0000000000000000       0x20 build/arithmetic.o
  .debug_aranges
@@ -349,46 +382,52 @@ OUTPUT(build/firmware.elf elf32-xtensa-le)
  .debug_aranges
                 0x0000000000000060       0x20 build/gpio.o
  .debug_aranges
-                0x0000000000000080       0x20 build/hw_timer.o
+                0x0000000000000080       0x20 build/hbridge.o
  .debug_aranges
-                0x00000000000000a0       0x20 build/irq_test.o
+                0x00000000000000a0       0x20 build/hw_timer.o
  .debug_aranges
-                0x00000000000000c0       0x20 build/main.o
+                0x00000000000000c0       0x20 build/irq_test.o
  .debug_aranges
-                0x00000000000000e0       0x20 build/motor.o
+                0x00000000000000e0       0x20 build/main.o
  .debug_aranges
-                0x0000000000000100       0x20 build/pwm_async.o
+                0x0000000000000100       0x20 build/motor.o
  .debug_aranges
-                0x0000000000000120       0x20 build/pwm_irq.o
+                0x0000000000000120       0x20 build/pinmux.o
  .debug_aranges
-                0x0000000000000140       0x20 build/pwm.o
+                0x0000000000000140       0x20 build/pwm_async.o
  .debug_aranges
-                0x0000000000000160       0x20 build/shell.o
+                0x0000000000000160       0x20 build/pwm_irq.o
  .debug_aranges
-                0x0000000000000180       0x20 build/timer.o
+                0x0000000000000180       0x20 build/pwm.o
  .debug_aranges
-                0x00000000000001a0       0x20 build/uart.o
+                0x00000000000001a0       0x20 build/shell.o
  .debug_aranges
-                0x00000000000001c0       0x20 build/watchdog.o
+                0x00000000000001c0       0x20 build/timer.o
+ .debug_aranges
+                0x00000000000001e0       0x20 build/uart.o
+ .debug_aranges
+                0x0000000000000200       0x20 build/watchdog.o
 
-.debug_line     0x0000000000000000     0x1e4b
+.debug_line     0x0000000000000000     0x209c
  .debug_line    0x0000000000000000      0x191 build/arithmetic.o
  .debug_line    0x0000000000000191      0x306 build/convert.o
  .debug_line    0x0000000000000497      0x12b build/failsafe.o
  .debug_line    0x00000000000005c2      0x11f build/gpio.o
- .debug_line    0x00000000000006e1      0x121 build/hw_timer.o
- .debug_line    0x0000000000000802      0x2ae build/irq_test.o
- .debug_line    0x0000000000000ab0       0xf5 build/main.o
- .debug_line    0x0000000000000ba5      0x316 build/motor.o
- .debug_line    0x0000000000000ebb      0x1ee build/pwm_async.o
- .debug_line    0x00000000000010a9      0x296 build/pwm_irq.o
- .debug_line    0x000000000000133f      0x1a8 build/pwm.o
- .debug_line    0x00000000000014e7      0x5ac build/shell.o
- .debug_line    0x0000000000001a93      0x13c build/timer.o
- .debug_line    0x0000000000001bcf      0x1b1 build/uart.o
- .debug_line    0x0000000000001d80       0xcb build/watchdog.o
+ .debug_line    0x00000000000006e1      0x1fe build/hbridge.o
+ .debug_line    0x00000000000008df      0x121 build/hw_timer.o
+ .debug_line    0x0000000000000a00      0x2ae build/irq_test.o
+ .debug_line    0x0000000000000cae       0x75 build/main.o
+ .debug_line    0x0000000000000d23      0x2fe build/motor.o
+ .debug_line    0x0000000000001021       0xeb build/pinmux.o
+ .debug_line    0x000000000000110c      0x1ee build/pwm_async.o
+ .debug_line    0x00000000000012fa      0x296 build/pwm_irq.o
+ .debug_line    0x0000000000001590      0x1a8 build/pwm.o
+ .debug_line    0x0000000000001738      0x5ac build/shell.o
+ .debug_line    0x0000000000001ce4      0x13c build/timer.o
+ .debug_line    0x0000000000001e20      0x1b1 build/uart.o
+ .debug_line    0x0000000000001fd1       0xcb build/watchdog.o
 
-.debug_str      0x0000000000000000      0x561
+.debug_str      0x0000000000000000      0x5c3
  .debug_str     0x0000000000000000      0x10f build/arithmetic.o
                                         0x128 (size before relaxing)
  .debug_str     0x000000000000010f       0x68 build/convert.o
@@ -397,27 +436,31 @@ OUTPUT(build/firmware.elf elf32-xtensa-le)
                                         0x144 (size before relaxing)
  .debug_str     0x00000000000001c2       0x26 build/gpio.o
                                         0x125 (size before relaxing)
- .debug_str     0x00000000000001e8       0x39 build/hw_timer.o
+ .debug_str     0x00000000000001e8       0x47 build/hbridge.o
+                                        0x158 (size before relaxing)
+ .debug_str     0x000000000000022f       0x39 build/hw_timer.o
                                         0x132 (size before relaxing)
- .debug_str     0x0000000000000221       0x8a build/irq_test.o
+ .debug_str     0x0000000000000268       0x8a build/irq_test.o
                                         0x18e (size before relaxing)
- .debug_str     0x00000000000002ab       0x10 build/main.o
-                                        0x109 (size before relaxing)
- .debug_str     0x00000000000002bb       0xa6 build/motor.o
-                                        0x1b7 (size before relaxing)
- .debug_str     0x0000000000000361       0x87 build/pwm_async.o
+ .debug_str     0x00000000000002f2       0x10 build/main.o
+                                        0x100 (size before relaxing)
+ .debug_str     0x0000000000000302       0xa1 build/motor.o
+                                        0x1b2 (size before relaxing)
+ .debug_str     0x00000000000003a3       0x20 build/pinmux.o
+                                        0x119 (size before relaxing)
+ .debug_str     0x00000000000003c3       0x87 build/pwm_async.o
                                         0x18d (size before relaxing)
- .debug_str     0x00000000000003e8       0x60 build/pwm_irq.o
+ .debug_str     0x000000000000044a       0x60 build/pwm_irq.o
                                         0x181 (size before relaxing)
- .debug_str     0x0000000000000448       0x40 build/pwm.o
+ .debug_str     0x00000000000004aa       0x40 build/pwm.o
                                         0x150 (size before relaxing)
- .debug_str     0x0000000000000488       0x3b build/shell.o
+ .debug_str     0x00000000000004ea       0x3b build/shell.o
                                         0x14e (size before relaxing)
- .debug_str     0x00000000000004c3       0x37 build/timer.o
+ .debug_str     0x0000000000000525       0x37 build/timer.o
                                         0x143 (size before relaxing)
- .debug_str     0x00000000000004fa       0x4a build/uart.o
+ .debug_str     0x000000000000055c       0x4a build/uart.o
                                         0x148 (size before relaxing)
- .debug_str     0x0000000000000544       0x1d build/watchdog.o
+ .debug_str     0x00000000000005a6       0x1d build/watchdog.o
                                         0x116 (size before relaxing)
 
 .debug_ranges   0x0000000000000000       0x30
