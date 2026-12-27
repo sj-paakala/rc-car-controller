@@ -2,6 +2,12 @@
 #include "shell.h"
 #include "uart.h"
 #include "gpio.h"
+#include "timer.h"
+#include "hw_timer.h"
+#include "pwm.h"
+#include "pwm_async.h"
+#include "failsafe.h"
+#include "watchdog.h"
 
 #define BUFFER_SIZE 64u
 #define LED_PIN 2u
@@ -48,9 +54,88 @@ static void execute(const char *cmd)
         gpio_write(LED_PIN, 1);
         uart_puts("LED OFF\r\n");
     }
+    else if (str_equal(cmd, "blink"))
+    {
+    uart_puts("Blinking five times...\r\n");
+
+    for (uint32_t i = 0; i < 5; i++)
+    {
+        gpio_write(LED_PIN, 0);
+        timer_delay_ms(500);
+
+        gpio_write(LED_PIN, 1);
+        timer_delay_ms(500);
+    }
+    uart_puts("Done\r\n");
+    }
+    else if (str_equal(cmd, "ping"))
+    {
+    failsafe_refresh();
+    uart_puts("pong\r\n");
+    }
+    else if (str_equal(cmd, "pwm 10"))
+    {
+    uart_puts("PWM: 10%\r\n");
+    pwm_run(LED_PIN, 10, 1000, 5000, 1);
+    }
+    else if (str_equal(cmd, "pwm 50"))
+    {
+    uart_puts("PWM: 50%\r\n");
+    pwm_run(LED_PIN, 50, 1000, 5000, 1);
+    }
+    else if (str_equal(cmd, "pwm 100"))
+    {
+    uart_puts("PWM: 100%\r\n");
+    pwm_run(LED_PIN, 100, 1000, 5000, 1);
+    }
+    else if (str_equal(cmd, "speed 10"))
+    {
+        pwm_async_set(10);
+	failsafe_refresh();
+        uart_puts("Speed: 10%\r\n");
+    }
+    else if (str_equal(cmd, "speed 50"))
+    {
+        pwm_async_set(50);
+	failsafe_refresh();
+        uart_puts("Speed: 50%\r\n");
+    }
+    else if (str_equal(cmd, "speed 100"))
+    {
+        pwm_async_set(100);
+	failsafe_refresh();
+        uart_puts("Speed: 100%\r\n");
+    }
+    else if (str_equal(cmd, "stop"))
+    {
+        pwm_async_stop();
+        uart_puts("Stopped\r\n");
+    }
     else if (str_equal(cmd, "clear"))
     {
         uart_puts("\033[2J\033[H");
+    }
+    else if (str_equal(cmd, "timer test"))
+    {
+    pwm_async_stop();
+    hw_timer_init();
+
+    uart_puts("Testing hardware timer...\r\n");
+
+    for (uint32_t i = 0; i < 10; i++)
+    {
+        if (hw_timer_read() > 2500000u)
+            gpio_write(LED_PIN, 0);
+        else
+            gpio_write(LED_PIN, 1);
+
+        timer_delay_ms(100);
+    }
+
+    hw_timer_stop();
+    gpio_write(LED_PIN, 1);
+
+    uart_puts("Timer test complete\r\n");
     }
     else if (*cmd)
     {
@@ -67,7 +152,15 @@ void shell_run(void)
 
     while (1)
     {
-        char c = uart_getc();
+
+	watchdog_feed();
+	failsafe_update();
+	pwm_async_update();
+
+	if (!uart_available())
+    	continue;
+
+	char c = uart_getc();
 
         if (c == '\r' || c == '\n')
         {

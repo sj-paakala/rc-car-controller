@@ -2,7 +2,7 @@
 #include "gpio.h"
 #include "watchdog.h"
 #include "uart.h"
-#include "shell.h"
+#include "irq_test.h"
 
 #define LED_PIN 2u
 #define GPIO2_MUX (*(volatile uint32_t *)0x60000838u)
@@ -17,9 +17,9 @@ void main(void)
     gpio_write(LED_PIN, 1);
     gpio_set_output(LED_PIN);
 
-    uart_puts("\r\nNikko RC Controller v0.0.3\r\n");
+    uart_puts("\r\nNikko RC Controller v0.0.4\r\n");
     uart_puts("System initialized.\r\n");
-    uart_puts("Type help for available commands.\r\n\r\n");
+    uart_puts("Hardware interrupt experiment\r\n\r\n");
 
-    shell_run();
+    irq_test();
 }

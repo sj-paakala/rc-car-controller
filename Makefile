@@ -6,7 +6,7 @@ NM = xtensa-lx106-elf-nm
 PORT = /dev/cu.usbserial-140
 
 CFLAGS = -std=c11 -ffreestanding
-CFLAGS += -fno-builtin -mtext-section-literals
+CFLAGS += -fno-builtin -mtext-section-literals -mlongcalls
 CFLAGS += -Wall -Wextra -O0 -g
 CFLAGS += -Iinclude -MMD -MP
 
@@ -31,7 +31,7 @@ build/startup.o: src/startup.S Makefile
 	$(CC) -c $< -o $@
 
 build/firmware.elf: $(OBJECTS) linker.ld
-	$(CC) $(LDFLAGS) $(OBJECTS) -o $@
+	$(CC) $(LDFLAGS) $(OBJECTS) -o $@ -lgcc
 
 build/firmware-0x00000.bin: build/firmware.elf
 	esptool --chip esp8266 elf2image \
@@ -67,3 +67,7 @@ flash: build/firmware-0x00000.bin
 
 monitor:
 	picocom -b 74880 $(PORT)
+
+.PHONY: check
+check:
+	$(CC) $(CFLAGS) -fsyntax-only $(SOURCES)

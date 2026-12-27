@@ -45,3 +45,7 @@ SECTIONS
 
     _stack_top = ORIGIN(dram) + LENGTH(dram);
 }
+
+PROVIDE(ets_isr_attach = 0x40000F88);
+PROVIDE(ets_isr_mask = 0x40000F98);
+PROVIDE(ets_isr_unmask = 0x40000FA8);
