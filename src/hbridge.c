@@ -75,7 +75,7 @@ void hbridge_set(int32_t speed)
 {
     uint32_t ps = critical_enter();
 
-    if (failsafe_is_tripped())
+    if (!failsafe_is_armed())
     {
         hbridge_stop();
     }

@@ -52,29 +52,29 @@ static void execute(const char *cmd)
         uart_puts("Firmware: Bare-metal C\r\n");
     }
     else if (starts_with(cmd, "speed "))
-    {
-        int32_t speed;
-
-        if (!parse_int(cmd + 6, &speed) ||
-            speed < -100 || speed > 100)
-        {
-            uart_puts("Invalid speed\r\n");
-            return;
-        }
-
-	if (failsafe_is_tripped())
 {
-    uart_puts("Failsafe latched. Reset required.\r\n");
-    return;
-}
+    int32_t speed;
 
-        motor_set_speed(speed);
-        failsafe_refresh();
-
-        uart_puts("Target speed: ");
-        print_int(speed);
-        uart_puts("%\r\n");
+    if (!failsafe_is_armed())
+    {
+        uart_puts("Controller not armed\r\n");
+        return;
     }
+
+    if (!parse_int(cmd + 6, &speed) ||
+        speed < -100 || speed > 100)
+    {
+        uart_puts("Invalid speed\r\n");
+        return;
+    }
+
+    motor_set_speed(speed);
+    failsafe_refresh();
+
+    uart_puts("Target speed: ");
+    print_int(speed);
+    uart_puts("%\r\n");
+}
     else if (str_equal(cmd, "status"))
     {
         uart_puts("Current speed: ");
@@ -84,6 +84,23 @@ static void execute(const char *cmd)
         uart_puts("Target speed:  ");
         print_int(motor_get_target());
         uart_puts("%\r\n");
+
+	uart_puts("Safety state: ");
+
+switch (failsafe_get_state())
+{
+    case SAFETY_DISARMED:
+        uart_puts("DISARMED\r\n");
+        break;
+
+    case SAFETY_ARMED:
+        uart_puts("ARMED\r\n");
+        break;
+
+    case SAFETY_FAULT:
+        uart_puts("FAULT\r\n");
+        break;
+}
     }
     else if (str_equal(cmd, "stop"))
     {
@@ -109,6 +126,25 @@ else if (str_equal(cmd, "ticks"))
     uart_puts("Safety timer ticks: ");
     print_uint(safety_timer_get_ticks());
     uart_puts("\r\n");
+}
+else if (str_equal(cmd, "arm"))
+{
+    if (failsafe_arm())
+        uart_puts("Controller armed\r\n");
+    else
+        uart_puts("Cannot arm controller\r\n");
+}
+else if (str_equal(cmd, "disarm"))
+{
+    failsafe_disarm();
+    uart_puts("Motor disabled\r\n");
+}
+else if (str_equal(cmd, "resetfault"))
+{
+    if (failsafe_reset())
+        uart_puts("Fault cleared. Disarmed.\r\n");
+    else
+        uart_puts("No fault to clear\r\n");
 }
     else if (str_equal(cmd, "clear"))
     {
