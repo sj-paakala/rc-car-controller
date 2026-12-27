@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include "failsafe.h"
 #include "timer.h"
-#include "pwm_async.h"
+#include "motor.h"
 
 #define TIMEOUT_TICKS 240000000u
 
@@ -23,7 +23,7 @@ void failsafe_update(void)
 
     if (elapsed >= TIMEOUT_TICKS)
     {
-        pwm_async_stop();
+        motor_stop();
         armed = 0;
     }
 }

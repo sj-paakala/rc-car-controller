@@ -5,9 +5,11 @@
 #include "timer.h"
 #include "hw_timer.h"
 #include "pwm.h"
-#include "pwm_async.h"
+#include "pwm_irq.h"
 #include "failsafe.h"
 #include "watchdog.h"
+#include "motor.h"
+#include "convert.h"
 
 #define BUFFER_SIZE 64u
 #define LED_PIN 2u
@@ -24,6 +26,17 @@ static int str_equal(const char *a, const char *b)
     }
 
     return *a == *b;
+}
+
+static int starts_with(const char *str, const char *prefix)
+{
+    while (*prefix)
+    {
+        if (*str++ != *prefix++)
+            return 0;
+    }
+
+    return 1;
 }
 
 static void execute(const char *cmd)
@@ -73,42 +86,30 @@ static void execute(const char *cmd)
     failsafe_refresh();
     uart_puts("pong\r\n");
     }
-    else if (str_equal(cmd, "pwm 10"))
+
+    else if (starts_with(cmd, "speed "))
+{
+    int32_t speed;
+
+    if (parse_int(cmd + 6, &speed) &&
+        speed >= -100 && speed <= 100)
     {
-    uart_puts("PWM: 10%\r\n");
-    pwm_run(LED_PIN, 10, 1000, 5000, 1);
+        motor_set_speed(speed);
+        failsafe_refresh();
+
+        uart_puts("Target speed: ");
+        print_int(speed);
+        uart_puts("%\r\n");
     }
-    else if (str_equal(cmd, "pwm 50"))
+    else
     {
-    uart_puts("PWM: 50%\r\n");
-    pwm_run(LED_PIN, 50, 1000, 5000, 1);
+        uart_puts("Invalid speed. Use -100 to 100.\r\n");
     }
-    else if (str_equal(cmd, "pwm 100"))
-    {
-    uart_puts("PWM: 100%\r\n");
-    pwm_run(LED_PIN, 100, 1000, 5000, 1);
-    }
-    else if (str_equal(cmd, "speed 10"))
-    {
-        pwm_async_set(10);
-	failsafe_refresh();
-        uart_puts("Speed: 10%\r\n");
-    }
-    else if (str_equal(cmd, "speed 50"))
-    {
-        pwm_async_set(50);
-	failsafe_refresh();
-        uart_puts("Speed: 50%\r\n");
-    }
-    else if (str_equal(cmd, "speed 100"))
-    {
-        pwm_async_set(100);
-	failsafe_refresh();
-        uart_puts("Speed: 100%\r\n");
-    }
+}
+
     else if (str_equal(cmd, "stop"))
     {
-        pwm_async_stop();
+        motor_stop();
         uart_puts("Stopped\r\n");
     }
     else if (str_equal(cmd, "clear"))
@@ -117,7 +118,7 @@ static void execute(const char *cmd)
     }
     else if (str_equal(cmd, "timer test"))
     {
-    pwm_async_stop();
+    motor_stop();
     hw_timer_init();
 
     uart_puts("Testing hardware timer...\r\n");
@@ -137,6 +138,18 @@ static void execute(const char *cmd)
 
     uart_puts("Timer test complete\r\n");
     }
+else if (str_equal(cmd, "status"))
+{
+    uart_puts("Motor status\r\n");
+
+    uart_puts("Current throttle: ");
+    print_int(motor_get_speed());
+    uart_puts("%\r\n");
+
+    uart_puts("Target throttle:  ");
+    print_int(motor_get_target());
+    uart_puts("%\r\n");
+}
     else if (*cmd)
     {
         uart_puts("Unknown command\r\n");
@@ -155,7 +168,7 @@ void shell_run(void)
 
 	watchdog_feed();
 	failsafe_update();
-	pwm_async_update();
+	motor_update();
 
 	if (!uart_available())
     	continue;
